@@ -1,6 +1,6 @@
 # Slackwater Fishing
 
-本项目是独立的 RAEA 桌面游戏，冬季版的默认推送仓库为私有的 `N0tANTi/slackwater-fishing-private`（`origin`），开发分支为 `codex/winter-cove`。原公开仓库 `N0tANTi/slackwater-fishing` 在本地名为 `public`。操作和构建见 `README.md`，已验证状态见 `CURRENT_STATE.md`。
+本项目是独立的 RAEA 桌面游戏，冬季版的默认推送仓库为公开的 `N0tANTi/slackwater-fishing-private`（`origin`），开发分支为 `codex/winter-cove`。原公开仓库 `N0tANTi/slackwater-fishing` 在本地名为 `public`。操作和构建见 `README.md`，已验证状态见 `CURRENT_STATE.md`。
 
 提交 TypeScript、原始着色器、Blender 生成脚本、测试、启动脚本和说明。参考视频仅供本地对照。生成的模型、图片、视频、音频、引擎安装包和运行数据放在 `media/`、`output/`、`.local/`。
 
