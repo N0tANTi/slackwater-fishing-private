@@ -59,17 +59,21 @@ for (const [charge, kind] of [[12, 'smelt'], [24, 'yamame'], [36, 'char'], [43, 
 }
 const tooSoon = simulate(90, { 3: [' '], 6: [], 40: [' '], 42: [] });
 assert.equal(tooSoon[40].miss, '提竿太早了，再等等浮漂');
+assert.equal(tooSoon[40].sound, 'miss');
 assert.equal(tooSoon.at(-1).phase, 'row');
 const missed = simulate(210, { 3: [' '], 6: [] });
-assert(missed.some((s) => s.miss === '鱼儿悄悄溜走了'));
+assert.ok(missed.some((s) => s.miss === '鱼儿悄悄溜走了' && s.sound === 'miss'));
 const slack = simulate(245, { 3: [' '], 6: [], 91: [' '], 93: [] });
-assert(slack.some((s) => s.miss === '鱼线松了，鱼儿脱钩了'));
+assert.ok(slack.some((s) => s.miss === '鱼线松了，鱼儿脱钩了' && s.sound === 'miss'));
 const cancel = simulate(120, { 0: [' '], 12: [], 45: ['x'], 46: [] });
 assert.equal(cancel[45].miss, '已收回鱼线');
+assert.equal(cancel[45].sound, 'miss');
 assert.equal(cancel.at(-1).phase, 'row');
 const journalToggle = simulate(10, { 2: ['j'], 4: [], 6: ['j'], 8: [] });
 assert.equal(journalToggle[2].journal, true);
+assert.equal(journalToggle[2].uiAt, 2);
 assert.equal(journalToggle[6].journal, false);
+assert.equal(journalToggle[6].uiAt, 6);
 // Approach the long axis of an ice shelf. Both the hull and the bobber stop on open water.
 const nearIce = { ...initial, x: -8.7, z: 2.2, heading: 1.06 };
 const edge = castLocation(nearIce, 36);
@@ -186,4 +190,8 @@ assert.equal(visibleKinds.size,3);
 const listening = demo.find(s=>s.frame-s.impactAt===12);
 assert.ok(listening);
 assert.notDeepEqual(dogPose(listening).headRot, dogPose({...listening,impactAt:-1000}).headRot);
-console.log('Passed: winter fishing, replay, blade contact, grip alignment, arm reach, reeling and landing.');
+assert.ok(demo.some(s => s.oarAt > 0), 'rowing oar cue should fire in demo');
+assert.ok(demo.some(s => s.reelAt > 0), 'reeling ratchet cue should fire in demo');
+assert.ok(demo.some(s => s.sound === 'lift'), 'lift water-break cue should fire in demo');
+assert.ok(demo.some(s => s.uiAt === 1052), 'journal UI cue should fire in demo');
+console.log('Passed: winter fishing, replay, audio cues, blade contact, grip alignment, arm reach, reeling and landing.');

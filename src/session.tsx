@@ -21,27 +21,65 @@ function Live({ width, height }: View) {
 
 function Scene({ s, demo = false, width = 1280, height = 720, renderFps }: View & { s: State; renderFps: number }) {
   const frame = useCurrentFrame();
+  const scale = renderFps / FPS;
   const soundAge = s.frame - s.soundAt;
-  const effectFrames: Record<string, number> = { cast: 13, splash: 15, plop: 16, strike: 19, land: 33 };
-  const effectGainDb: Record<string, number> = { cast: -8, splash: -5, plop: -6, strike: -6, land: -5 };
+  const oarAge = s.frame - s.oarAt;
+  const reelAge = s.frame - s.reelAt;
+  const uiAge = s.frame - s.uiAt;
+  const effectFrames: Record<string, number> = {
+    cast: 16,
+    splash: 16,
+    plop: 18,
+    strike: 19,
+    lift: 16,
+    land: 40,
+    miss: 14,
+  };
+  const effectGainDb: Record<string, number> = {
+    cast: -3.5,
+    splash: -2.0,
+    plop: -1.5,
+    strike: -1.5,
+    lift: -2.5,
+    land: -1.5,
+    miss: -3.5,
+  };
   const length = effectFrames[s.sound] ?? 0;
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#1f3643', fontFamily: 'Microsoft YaHei' }}>
       <World s={s} />
       <Hud s={s} demo={demo} width={width} height={height} />
-      {/* Winter guitar, keys and bells, on a 25-second loop */}
-      <Sequence from={Math.floor(frame / (25 * renderFps)) * 25 * renderFps} durationInFrames={25 * renderFps} layout="none">
-        <Audio src={staticFile('bgm.wav')} gainDb={-5.5} />
+      {/* Seamless 32-second D-major winter barcarolle (felt piano, harp, celesta, chamber strings) */}
+      <Sequence from={Math.floor(frame / (32 * renderFps)) * 32 * renderFps} durationInFrames={32 * renderFps} layout="none">
+        <Audio src={staticFile('bgm.wav')} gainDb={-3.5} />
       </Sequence>
-      {/* Gentle soft lakeside lapping ambience tucked warmly underneath the BGM */}
-      <Sequence from={Math.floor(frame / (12 * renderFps)) * 12 * renderFps} durationInFrames={12 * renderFps} layout="none">
-        <Audio src={staticFile('lake.wav')} gainDb={-15} />
+      {/* Seamless 16-second stereo winter cove ambience (icy water lapping, gentle cedar breeze) */}
+      <Sequence from={Math.floor(frame / (16 * renderFps)) * 16 * renderFps} durationInFrames={16 * renderFps} layout="none">
+        <Audio src={staticFile('lake.wav')} gainDb={-7.5} />
       </Sequence>
-      {/* Fishing cues follow the live phase transitions */}
+      {/* Primary fishing phase cues */}
       {s.sound && soundAge >= 0 && soundAge < length && (
-        <Sequence key={s.sound + s.soundAt} from={s.soundAt * renderFps / FPS} durationInFrames={length * renderFps / FPS} layout="none">
-          <Audio key={s.sound} src={staticFile(s.sound + '.wav')} gainDb={effectGainDb[s.sound] ?? -6} />
+        <Sequence key={s.sound + s.soundAt} from={s.soundAt * scale} durationInFrames={length * scale} layout="none">
+          <Audio key={s.sound} src={staticFile(s.sound + '.wav')} gainDb={effectGainDb[s.sound] ?? -2.5} />
+        </Sequence>
+      )}
+      {/* Wooden oar dip & cold-water rowing stroke */}
+      {oarAge >= 0 && oarAge < 18 && (
+        <Sequence key={'oar-' + s.oarAt} from={s.oarAt * scale} durationInFrames={18 * scale} layout="none">
+          <Audio src={staticFile('oar.wav')} gainDb={-5.0} />
+        </Sequence>
+      )}
+      {/* Brass fishing reel ratchet clicks while winding */}
+      {reelAge >= 0 && reelAge < 7 && (
+        <Sequence key={'reel-' + s.reelAt} from={s.reelAt * scale} durationInFrames={7 * scale} layout="none">
+          <Audio src={staticFile('reel.wav')} gainDb={-4.5} />
+        </Sequence>
+      )}
+      {/* Soft paper & frost-chime toggle for Journal / Help */}
+      {uiAge >= 0 && uiAge < 8 && (
+        <Sequence key={'ui-' + s.uiAt} from={s.uiAt * scale} durationInFrames={8 * scale} layout="none">
+          <Audio src={staticFile('ui.wav')} gainDb={-5.0} />
         </Sequence>
       )}
     </AbsoluteFill>

@@ -56,7 +56,7 @@ try {
         [IO.Directory]::Delete($stage)
     }
     $required = @('bed.glb','lagoon.glb','skiff.glb','oar.glb','smelt.glb','char.glb','yamame.glb','shoal-smelt.glb','shoal-char.glb','shoal-yamame.glb','dog-body.glb','dog-head.glb','dog-paw.glb','dog-tail.glb','wave-normal.png',
-                  'angler-seat.glb','angler-parka.glb','angler-head.glb','angler-eyes.glb','angler-sleeve.glb','angler-glove.glb','bgm.wav','lake.wav','cast.wav','plop.wav','splash.wav','strike.wav','land.wav')
+                  'angler-seat.glb','angler-parka.glb','angler-head.glb','angler-eyes.glb','angler-sleeve.glb','angler-glove.glb','bgm.wav','lake.wav','cast.wav','plop.wav','splash.wav','strike.wav','lift.wav','land.wav','oar.wav','reel.wav','miss.wav','ui.wav')
     $missing = $required | Where-Object { !(Test-Path -LiteralPath (Join-Path 'media' $_)) }
     $stamp = Join-Path $kit 'assets.revision'
     $inputs = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.py' | Sort-Object Name) + @(Get-Item -LiteralPath 'src/shoreline.json')

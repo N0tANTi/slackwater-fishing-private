@@ -58,6 +58,9 @@ export interface State {
   miss: string;
   sound: string;
   soundAt: number;
+  oarAt: number;
+  reelAt: number;
+  uiAt: number;
   trails: number[][];
   rowBlend: number;
   rodBlend: number;
@@ -109,6 +112,9 @@ export const initial: State = {
   miss: '',
   sound: '',
   soundAt: -100,
+  oarAt: -100,
+  reelAt: -100,
+  uiAt: -100,
   trails: [],
   rowBlend: 0,
   rodBlend: 1,
@@ -182,8 +188,14 @@ export function step(old: State, input: Input, frame: number): State {
   const pressed = action && !old.lastAction,
     released = !action && old.lastAction;
   const s: State = { ...old, frame, lastAction: action, lastHelp: help, lastJournal: journal };
-  if (help && !old.lastHelp) s.help = !s.help;
-  if (journal && !old.lastJournal) s.journal = !s.journal;
+  if (help && !old.lastHelp) {
+    s.help = !s.help;
+    s.uiAt = frame;
+  }
+  if (journal && !old.lastJournal) {
+    s.journal = !s.journal;
+    s.uiAt = frame;
+  }
   const age = frame - s.since;
   const drive = Number(has('arrowup', 'w', 'keyw')) - Number(has('arrowdown', 's', 'keys'));
   const steer = Number(has('arrowleft', 'a', 'keya')) - Number(has('arrowright', 'd', 'keyd'));
@@ -209,7 +221,7 @@ export function step(old: State, input: Input, frame: number): State {
   const cancel = has('escape', 'backspace', 'x', 'keyx');
   if (cancel && !['row', 'lift', 'catch', 'miss'].includes(s.phase)) {
     s.miss = '已收回鱼线';
-    change(s, 'miss');
+    change(s, 'miss', 'miss');
     return s;
   }
   switch (s.phase) {
@@ -245,23 +257,23 @@ export function step(old: State, input: Input, frame: number): State {
     case 'wait':
       if (pressed) {
         s.miss = '提竿太早了，再等等浮漂';
-        change(s, 'miss');
+        change(s, 'miss', 'miss');
       } else if (age >= s.wait) change(s, 'bite', 'plop');
       break;
     case 'bite':
       if (pressed) change(s, 'reel', 'strike');
       else if (age >= 34) {
         s.miss = '鱼儿悄悄溜走了';
-        change(s, 'miss');
+        change(s, 'miss', 'miss');
       }
       break;
     case 'reel':
       s.reel = clamp(s.reel + (action ? species[s.target].tempo : -0.008), 0, 1);
       s.slack = action ? Math.max(0, s.slack - 2) : s.slack + 1;
-      if (s.reel >= 1) change(s, 'lift');
+      if (s.reel >= 1) change(s, 'lift', 'lift');
       else if (s.slack > 32) {
         s.miss = '鱼线松了，鱼儿脱钩了';
-        change(s, 'miss');
+        change(s, 'miss', 'miss');
       }
       break;
     case 'lift':
@@ -301,7 +313,11 @@ export function step(old: State, input: Input, frame: number): State {
   if (s.rowBlend || old.rowBlend) {
     for (const side of [-1, 1] as const) {
       const blade = paddle(s, side);
-      if (!blade.inWater && paddle(old, side).inWater) {
+      const prevBlade = paddle(old, side);
+      if (blade.inWater && !prevBlade.inWater && frame - s.oarAt >= 18) {
+        s.oarAt = frame;
+      }
+      if (!blade.inWater && prevBlade.inWater) {
         s.bladeMarks = [...s.bladeMarks];
         s.bladeMarks[side === -1 ? 0 : 1] = [blade.bladeWorld[0], blade.bladeWorld[2], frame];
       }
@@ -310,6 +326,9 @@ export function step(old: State, input: Input, frame: number): State {
   const winding = s.phase === 'reel' && action ? 1 : 0;
   s.winding += (winding - s.winding) * 0.25;
   s.reelTurn += s.winding * (s.target === 'smelt' ? 0.47 : 0.36);
+  if (winding && Math.floor(s.reelTurn / 2.2) > Math.floor(old.reelTurn / 2.2) && frame - s.reelAt >= 7) {
+    s.reelAt = frame;
+  }
   const newAge = frame - s.since;
   const wantHold = s.phase === 'catch' || (s.phase === 'lift' && newAge >= 9);
   s.holdBlend = clamp(old.holdBlend + (wantHold ? 0.083 : -0.081), 0, 1);
